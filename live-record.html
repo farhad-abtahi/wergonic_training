@@ -505,6 +505,8 @@ async function calibrateDevice(deviceType) {
     await sendCmd(deviceType, typeCmd);
     await new Promise(r => setTimeout(r, 200));
     await sendCmd(deviceType, 'C');
+    // Feedback stays off after a K (e.g. from the app) until F or a reboot.
+    await sendCmd(deviceType, 'F');
     setTimeout(() => {
         state.isCalibrated = true;
         log(`${deviceType.toUpperCase()} calibrated ✓ — polling started`, 'ok');
