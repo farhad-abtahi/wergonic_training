@@ -11,6 +11,7 @@ const WERGONIC_SERVICE_UUID = '34802252-7185-4d5d-b431-630e7050e8f0';
 const COMMAND_CHARACTERISTIC_UUID = '34802252-7185-4d5d-b431-630e7050e8f0';
 const FILE_TRANSFER_CHARACTERISTIC_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 const ARM_ANGLE_CHARACTERISTIC_UUID = '872a73a9-ad52-47f3-8622-10e06c24c65f';
+const TRUNK_BEND_CHARACTERISTIC_UUID = '4d3a9874-27e5-11ee-be56-0242ac120002';
 
 // Minimum firmware version for advanced features
 const MIN_VERSION_ADVANCED_FEATURES = 4.0;
@@ -410,7 +411,9 @@ async function connectDevice(deviceType) {
 
         // Get angle characteristic (for polling - firmware doesn't support notifications)
         try {
-            deviceState.angleCharacteristic = await deviceState.service.getCharacteristic(ARM_ANGLE_CHARACTERISTIC_UUID);
+            // ARM and TRUNK devices expose different angle characteristics (mirrors live-record.html)
+            const angleUUID = deviceType === 'arm' ? ARM_ANGLE_CHARACTERISTIC_UUID : TRUNK_BEND_CHARACTERISTIC_UUID;
+            deviceState.angleCharacteristic = await deviceState.service.getCharacteristic(angleUUID);
             logToConsole(`${deviceLabel} angle characteristic found (polling mode)`, 'info');
         } catch (e) {
             logToConsole(`${deviceLabel} angle characteristic not available`, 'info');
